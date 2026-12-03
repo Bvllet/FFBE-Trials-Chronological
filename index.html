@@ -46,6 +46,8 @@ td.n{font-weight:600;width:28%}
 .sp{width:64px;height:64px;background-image:url(units.webp);background-size:2048px auto;image-rendering:pixelated}
 .ss{width:32px;height:32px;background-image:url(units.webp);background-size:1024px auto}
 .ic{width:36px;height:36px;background-image:url(icons.webp);background-size:1728px auto}
+.bn{display:block;width:240px;height:90px;flex:none;background-image:url(banners.webp);background-size:1200px auto;border-radius:6px}
+.bns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .ph{width:36px;height:36px;flex:none;border-radius:8px;background:var(--line)}
 td.dd{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut);width:100px}
 .ty{color:var(--gold);font-weight:600}
@@ -109,7 +111,8 @@ function body(det,s){
 function title(s){
  if(s.date==='after')return {n:'After the final trial',c:'Released after 22 Aug 2024, until end of service',col:'#9aa2c6'};
  const t=s.trials;const n=t.map(x=>x.name).join(' · ');const cs=[...new Set(t.map(x=>x.cat))];
- return {n,c:cs.join(' · '),col:CAT[cs[0]]||'#9aa2c6'};
+ const bn=t.filter(x=>x.b!=null).map(x=>`<span class="bn" role="img" aria-label="${esc(x.name)} banner" style="background-position:-${(x.b%5)*240}px -${Math.floor(x.b/5)*90}px"></span>`);
+ return {n,c:cs.join(' · '),col:CAT[cs[0]]||'#9aa2c6',bn:[...new Set(bn)].join('')};
 }
 function render(){
  const secs=D.sections.map((s,i)=>({s,i})).filter(({s})=>{
@@ -119,7 +122,7 @@ function render(){
  });
  let total=0;
  list.innerHTML=secs.map(({s,i})=>{const T=title(s);const n=TABS.reduce((a,[k])=>a+filt(s,k).length,0);total+=n;
-  return `<details class="s" id="t${i}" data-i="${i}"><summary><span class="dt">${s.date==='after'?'—':fd(s.date)}</span><span class="tn">${hl(T.n)}<small style="color:${T.col}">${esc(T.c)}</small></span><span class="ct">${filt(s,'units').length} units · ${filt(s,'tmr').length+filt(s,'stmr').length} TM/STM · ${filt(s,'eq').length+filt(s,'mat').length} gear</span></summary><div class="body"></div></details>`}).join('')
+  return `<details class="s" id="t${i}" data-i="${i}"><summary><span class="dt">${s.date==='after'?'—':fd(s.date)}</span><span class="tn">${T.bn?`<span class="bns">${T.bn}</span>`:''}${hl(T.n)}<small style="color:${T.col}">${esc(T.c)}</small></span><span class="ct">${filt(s,'units').length} units · ${filt(s,'tmr').length+filt(s,'stmr').length} TM/STM · ${filt(s,'eq').length+filt(s,'mat').length} gear</span></summary><div class="body"></div></details>`}).join('')
  + (cat?'':`<details class="s" id="und"><summary><span class="dt">—</span><span class="tn">Gear with no recorded release date<small style="color:var(--mut)">Mostly enhanced (+1/+2/+3) and crafted variants, bundle and trophy rewards</small></span><span class="ct">${D.undated.filter(o=>match(null,o)).length} items</span></summary><div class="body"></div></details>`);
  stat.textContent=`${secs.length} trial entries · ${total.toLocaleString()} listings${q?' matching':''}`;
  if(q)list.querySelectorAll('details.s').forEach((d,j)=>{if(j<6)d.open=true});
