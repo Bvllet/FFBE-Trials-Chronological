@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FFBE Trial Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field guide for a returning player, calm and exact.
+   IDEA: the Vortex's trial ledger, one entry per trial, what you could bring to it.
+   PICTURE: a crystal timeline rail of every trial, coloured by chamber.
+   COLOUR and TYPE: deep vortex indigo, crystal cyan, gold for TM/STM; Cinzel titles, Source Sans body.
+   LAYOUT: header + rail, then search/filter bar, then trial entries that open into tabbed lists. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0c1024);--card:light-dark(#fff,#151a36);--ink:light-dark(#151a33,#e8ecfb);--mut:light-dark(#5b6283,#9aa2c6);--line:light-dark(#dde2f0,#262d55);--acc:light-dark(#1b6fd8,#5fc3ff);--gold:light-dark(#9a6a00,#f2c14e);--hd:#0c1024}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{background:radial-gradient(120% 140% at 85% 0%,#2a3a8f 0%,#141a44 45%,#0a0d22 100%);color:#eef2ff;padding:clamp(28px,4vw,56px) max(5vw,16px) 24px}
+h1{font:700 clamp(30px,4.6vw,50px)/1.05 Cinzel,serif;margin:0 0 10px;text-wrap:balance}
+header p{max-width:70ch;margin:0 0 6px;color:#c3cbf0}
+.rail{position:relative;height:120px;margin-top:22px}
+.rail svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:#c3cbf0;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;transform:rotate(45deg);margin-right:6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar input,.bar select{font:16px inherit;font-family:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+.bar input{flex:1 1 260px}
+.bar button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit;cursor:pointer}
+.bar button:focus-visible,.bar input:focus-visible,summary:focus-visible,.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#stat{font-size:14px;color:var(--mut)}
+main{padding:18px max(5vw,16px) 60px;max-width:1240px;margin:0 auto}
+details.s{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px}
+summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.dt{font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px;white-space:nowrap}
+.tn{font:700 18px/1.25 Cinzel,serif}
+.tn small{display:block;font:600 13px "Source Sans 3",sans-serif;letter-spacing:.01em;margin-top:2px}
+.ct{font-size:13px;color:var(--mut);text-align:right}
+.body{padding:0 16px 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.tabs button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px "Source Sans 3",sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:middle}
+td.n{font-weight:600;width:28%}
+.nm{display:flex;align-items:center;gap:10px}.nm>span:last-child{min-width:0}
+.sp,.ic,.ss{flex:none;display:inline-block;background-repeat:no-repeat}
+.sp{width:64px;height:64px;background-image:url(units.webp);background-size:2048px auto;image-rendering:pixelated}
+.ss{width:32px;height:32px;background-image:url(units.webp);background-size:1024px auto}
+.ic{width:36px;height:36px;background-image:url(icons.webp);background-size:1728px auto}
+.ph{width:36px;height:36px;flex:none;border-radius:8px;background:var(--line)}
+td.dd{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut);width:100px}
+.ty{color:var(--gold);font-weight:600}
+.ap{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.lim{font-size:12px;color:#c0392b;margin-left:4px}
+.empty{color:var(--mut);font-style:italic;padding:6px 0}
+mark{background:light-dark(#ffe58a,#6b5a12);color:inherit}
+.note{color:var(--mut);font-size:14px;max-width:80ch}
+footer{padding:0 max(5vw,16px) 50px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:14px}
+@media(max-width:600px){summary{grid-template-columns:1fr;gap:2px}.ct{text-align:left}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){details.s[open]{animation:op .2s ease}@keyframes op{from{opacity:.6}to{opacity:1}}}
+</style></head><body>
+<header>
+<h1>FFBE Global: what you could bring to every trial</h1>
+<p>Each trial lists only what arrived since the previous trial: new units, 6★/7★/NV unit awakenings, ability awakenings, Trust Master Rewards, Super Trust Master Rewards, equipment and materia. The first entry, White Dragon, holds everything available at Global launch (29 Jun 2016).</p>
+<div class="rail"><svg id="rail" role="img" aria-label="Timeline of all trials, 2016 to 2024"></svg></div>
+<div class="legend" id="legend"></div>
+</header>
+<div class="bar">
+<input id="q" type="search" placeholder="Search a unit, item, ability or trial…" aria-label="Search">
+<select id="cat" aria-label="Trial type"><option value="">All trial types</option></select>
+<button id="open">Open all</button><button id="close">Close all</button>
+<span id="stat">Loading data…</span>
+</div>
+<main id="list"></main>
+<footer>
+<p class="note">Unit sprites (idle battle frame at the unit's top rarity) and item/materia icons are taken from the game files in your Exvius Revival folder. Source for the lists: the FFBE Gamepedia wiki dump in the same folder (Global Update History, banner history, Unit List, item pages). Dates are Global (PST). Items tagged <span class="ap">approx</span> have an inferred date: an STMR added when its unit got 7★ (or when STMs launched, Aug 2018), or a unit whose release isn't recorded. Equipment and materia are dated by their earliest source (event, trial, story area, recipe location); TMRs and STMRs sit in their own tabs and are not repeated under equipment. Items with no datable source are listed at the end. Stats, multipliers and percentages are the values at first release: each is read from the wiki page as it stood within three weeks of the item's Global release, so later buffs and enhancements are not reflected.</p>
+</footer>
+<script>
+{
+const CAT={'Farplane':'#5fc3ff','Chamber of the Fallen':'#8fa4ff','Chamber of the Indignant':'#ff7a6b','Chamber of the Vengeful':'#d16bff','Chamber of Arms':'#f2c14e','Hidden Chamber of Arms':'#ffb347','Twelve Types Takedown':'#5fe0a0','Advent of Purgatory':'#ff5fa2'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=d=>{if(!d||d.length<10)return'';const[y,m,dd]=d.split('-');return `${+dd} ${MON[m-1]} ${y}`};
+const TABS=[['units','Units'],['awk','Unit awakenings'],['aawk','Ability awakenings'],['tmr','TMRs'],['stmr','STMRs'],['eq','Equipment'],['mat','Materia']];
+let D=null,q='',cat='';
+const list=document.getElementById('list'),stat=document.getElementById('stat');
+const hl=s=>{s=esc(s);if(!q)return s;const i=s.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?s:s.slice(0,i)+'<mark>'+s.slice(i,i+esc(q).length)+'</mark>'+s.slice(i+esc(q).length)};
+const ap='<span class="ap">approx</span>';
+const SP=(k,cls,px)=>k==null?'':`<span class="${cls}" aria-hidden="true" style="background-position:-${(k%32)*px}px -${Math.floor(k/32)*px}px"></span>`;
+const IC=k=>k==null?'<span class="ph" aria-hidden="true"></span>':`<span class="ic" aria-hidden="true" style="background-position:-${(k%48)*36}px -${Math.floor(k/48)*36}px"></span>`;
+const NM=(img,html)=>`<div class="nm">${img}<span>${html}</span></div>`;
+function rows(k,arr){
+ if(!arr.length)return '<p class="empty">Nothing new in this window.</p>';
+ let h='',th='';
+ if(k==='units'){th='<tr><th>Unit</th><th>Rarity</th><th>How obtained</th><th>Released</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n)+(u.l?'<span class="lim">limited</span>':'')+(u.x?ap:''))}</td><td>${esc(u.r)}</td><td>${esc(u.a)}</td><td class="dd">${fd(u.d)}</td></tr>`).join('')}
+ else if(k==='awk'){th='<tr><th>Unit</th><th>Awakened to</th><th>Date</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n))}</td><td>${esc(u.r)}</td><td class="dd">${fd(u.d)}</td></tr>`).join('')}
+ else if(k==='aawk'){th='<tr><th>Unit</th><th>Abilities awakened</th><th>Date</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n))}</td><td>${u.ab.length?hl(u.ab.join(', ')):'<span class="empty">ability list not recorded</span>'}</td><td class="dd">${fd(u.d)}</td></tr>`).join('')}
+ else if(k==='tmr'||k==='stmr'){th=`<tr><th>${k.toUpperCase()}</th><th>Unit</th><th>Type and effect</th><th>Available</th></tr>`;h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td>${NM(SP(e.s,'ss',32),hl(e.u))}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td><td class="dd">${fd(e.d2)}${e.x?ap:''}</td></tr>`).join('')}
+ else {th='<tr><th>Item</th><th>Type and stats</th><th>Source</th><th>Available</th></tr>';h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td><td>${hl(e.h)}</td><td class="dd">${fd(e.d2)}</td></tr>`).join('')}
+ return `<table class="stack"><thead>${th}</thead><tbody>${h}</tbody></table>`;
+}
+const txt=o=>[o.n,o.u,o.d,o.t,o.h,o.r,o.a,(o.ab||[]).join(' ')].join(' ').toLowerCase();
+const match=(s,o)=>!q||txt(o).includes(q.toLowerCase());
+function filt(s,k){return s[k].filter(o=>match(s,o))}
+function body(det,s){
+ const counts=TABS.map(([k])=>filt(s,k).length);
+ let cur=det.dataset.tab||TABS[counts.findIndex(c=>c>0)]?.[0]||'units';
+ det.querySelector('.body').innerHTML=`<div class="tabs" role="group" aria-label="Category">${TABS.map(([k,l],i)=>`<button data-k="${k}" aria-pressed="${k===cur}">${l} (${counts[i]})</button>`).join('')}</div><div class="tb">${rows(cur,filt(s,cur))}</div>`;
+}
+function title(s){
+ if(s.date==='after')return {n:'After the final trial',c:'Released after 22 Aug 2024, until end of service',col:'#9aa2c6'};
+ const t=s.trials;const n=t.map(x=>x.name).join(' · ');const cs=[...new Set(t.map(x=>x.cat))];
+ return {n,c:cs.join(' · '),col:CAT[cs[0]]||'#9aa2c6'};
+}
+function render(){
+ const secs=D.sections.map((s,i)=>({s,i})).filter(({s})=>{
+  if(cat&&!s.trials.some(t=>t.cat===cat))return false;
+  if(!q)return true;const t=q.toLowerCase();
+  return s.trials.some(x=>x.name.toLowerCase().includes(t))||TABS.some(([k])=>s[k].some(o=>txt(o).includes(t)));
+ });
+ let total=0;
+ list.innerHTML=secs.map(({s,i})=>{const T=title(s);const n=TABS.reduce((a,[k])=>a+filt(s,k).length,0);total+=n;
+  return `<details class="s" id="t${i}" data-i="${i}"><summary><span class="dt">${s.date==='after'?'—':fd(s.date)}</span><span class="tn">${hl(T.n)}<small style="color:${T.col}">${esc(T.c)}</small></span><span class="ct">${filt(s,'units').length} units · ${filt(s,'tmr').length+filt(s,'stmr').length} TM/STM · ${filt(s,'eq').length+filt(s,'mat').length} gear</span></summary><div class="body"></div></details>`}).join('')
+ + (cat?'':`<details class="s" id="und"><summary><span class="dt">—</span><span class="tn">Gear with no recorded release date<small style="color:var(--mut)">Mostly enhanced (+1/+2/+3) and crafted variants, bundle and trophy rewards</small></span><span class="ct">${D.undated.filter(o=>match(null,o)).length} items</span></summary><div class="body"></div></details>`);
+ stat.textContent=`${secs.length} trial entries · ${total.toLocaleString()} listings${q?' matching':''}`;
+ if(q)list.querySelectorAll('details.s').forEach((d,j)=>{if(j<6)d.open=true});
+ list.querySelectorAll('details.s[open]').forEach(fill);
+}
+function fill(det){
+ if(det.id==='und'){const a=D.undated.filter(o=>match(null,o));det.querySelector('.body').innerHTML=`<table class="stack"><thead><tr><th>Item</th><th>Kind</th><th>Type and stats</th></tr></thead><tbody>${a.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td>${esc(e.k)}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td></tr>`).join('')}</tbody></table>`;return}
+ body(det,D.sections[+det.dataset.i]);
+}
+list.addEventListener('toggle',e=>{if(e.target.open)fill(e.target)},true);
+list.addEventListener('click',e=>{const b=e.target.closest('.tabs button');if(!b)return;const det=b.closest('details');det.dataset.tab=b.dataset.k;fill(det)});
+let tm;document.getElementById('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value.trim();render()},220)});
+document.getElementById('cat').addEventListener('change',e=>{cat=e.target.value;render()});
+document.getElementById('open').onclick=()=>list.querySelectorAll('details.s').forEach(d=>d.open=true);
+document.getElementById('close').onclick=()=>list.querySelectorAll('details.s').forEach(d=>d.open=false);
+document.getElementById('legend').innerHTML=Object.entries(CAT).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('');
+document.getElementById('cat').innerHTML+=Object.keys(CAT).map(k=>`<option>${k}</option>`).join('');
+const svg=document.getElementById('rail');
+function drawRail(){if(!D)return;const W=svg.clientWidth,H=svg.clientHeight;const t0=Date.parse('2016-06-01'),t1=Date.parse('2024-10-31');const x=d=>14+(W-28)*(Date.parse(d)-t0)/(t1-t0);
+ let g=`<line x1="14" x2="${W-14}" y1="${H/2}" y2="${H/2}" stroke="#3c4a9a" stroke-width="2"/>`;
+ for(let y=2017;y<=2024;y++){const X=x(y+'-01-01');g+=`<line x1="${X}" x2="${X}" y1="${H/2-8}" y2="${H/2+8}" stroke="#6b78c8"/>`;if(W>520||y%2)g+=`<text x="${X}" y="${H-6}" fill="#9aa6e0" font-size="12" text-anchor="middle">${y}</text>`}
+ D.sections.forEach((s,i)=>{if(s.date==='after')return;s.trials.forEach((t,j)=>{const X=x(s.date),Y=H/2-16-((i%3)*12)-j*10;g+=`<a href="#t${i}"><rect x="${X-4}" y="${Y-4}" width="8" height="8" transform="rotate(45 ${X} ${Y})" fill="${CAT[t.cat]}"><title>${esc(t.name)} — ${fd(s.date)}</title></rect></a>`})});
+ svg.innerHTML=g}
+const ro=new ResizeObserver(drawRail);ro.observe(svg);
+svg.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const d=document.querySelector(a.getAttribute('href'));if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}});
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;drawRail();render();const f=list.querySelector('details.s');if(f)f.open=true}).catch(()=>{stat.textContent='Could not load the data file.'});
+}
+</script>
+</body></html>
