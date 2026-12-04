@@ -78,7 +78,7 @@ footer{padding:0 max(5vw,16px) 50px;max-width:1240px;margin:0 auto;color:var(--m
 </footer>
 <script>
 {
-const CAT={'Farplane':'#5fc3ff','Chamber of the Fallen':'#8fa4ff','Chamber of the Indignant':'#ff7a6b','Chamber of the Vengeful':'#d16bff','Chamber of Arms':'#f2c14e','Hidden Chamber of Arms':'#ffb347','Twelve Types Takedown':'#5fe0a0','Advent of Purgatory':'#ff5fa2'};
+const CAT={'Farplane':'#5fc3ff','Chamber of the Fallen':'#8fa4ff','Chamber of the Indignant':'#ff7a6b','Chamber of the Vengeful':'#d16bff','Chamber of Arms':'#f2c14e','Hidden Chamber of Arms':'#ffb347','Twelve Types Takedown':'#5fe0a0','Advent of Purgatory':'#ff5fa2','Series Boss Battle':'#7f8db8'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fd=d=>{if(!d||d.length<10)return'';const[y,m,dd]=d.split('-');return `${+dd} ${MON[m-1]} ${y}`};
@@ -97,7 +97,7 @@ function rows(k,arr){
  else if(k==='awk'){th='<tr><th>Unit</th><th>Awakened to</th><th>Date</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n))}</td><td>${esc(u.r)}</td><td class="dd">${fd(u.d)}</td></tr>`).join('')}
  else if(k==='aawk'){th='<tr><th>Unit</th><th>Abilities awakened</th><th>Date</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n))}</td><td>${u.ab.length?hl(u.ab.join(', ')):'<span class="empty">ability list not recorded</span>'}</td><td class="dd">${fd(u.d)}</td></tr>`).join('')}
  else if(k==='tmr'||k==='stmr'){th=`<tr><th>${k.toUpperCase()}</th><th>Unit</th><th>Type and effect</th><th>Available</th></tr>`;h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td>${NM(SP(e.s,'ss',32),hl(e.u))}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td><td class="dd">${fd(e.d2)}${e.x?ap:''}</td></tr>`).join('')}
- else {th='<tr><th>Item</th><th>Type and stats</th><th>Source</th><th>Available</th></tr>';h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td><td>${hl(e.h)}</td><td class="dd">${fd(e.d2)}</td></tr>`).join('')}
+ else {th='<tr><th>Item</th><th>Type and stats</th><th>Source</th><th>Available</th></tr>';h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td><td>${hl(e.h)}</td><td class="dd">${fd(e.d2)}${e.x?ap:''}</td></tr>`).join('')}
  return `<table class="stack"><thead>${th}</thead><tbody>${h}</tbody></table>`;
 }
 const txt=o=>[o.n,o.u,o.d,o.t,o.h,o.r,o.a,(o.ab||[]).join(' ')].join(' ').toLowerCase();
@@ -123,7 +123,7 @@ function render(){
  let total=0;
  list.innerHTML=secs.map(({s,i})=>{const T=title(s);const n=TABS.reduce((a,[k])=>a+filt(s,k).length,0);total+=n;
   return `<details class="s" id="t${i}" data-i="${i}"><summary><span class="dt">${s.date==='after'?'—':fd(s.date)}</span><span class="tn">${T.bn?`<span class="bns">${T.bn}</span>`:''}${hl(T.n)}<small style="color:${T.col}">${esc(T.c)}</small></span><span class="ct">${filt(s,'units').length} units · ${filt(s,'tmr').length+filt(s,'stmr').length} TM/STM · ${filt(s,'eq').length+filt(s,'mat').length} gear</span></summary><div class="body"></div></details>`}).join('')
- + (cat?'':`<details class="s" id="und"><summary><span class="dt">—</span><span class="tn">Gear with no recorded release date<small style="color:var(--mut)">Mostly enhanced (+1/+2/+3) and crafted variants, bundle and trophy rewards</small></span><span class="ct">${D.undated.filter(o=>match(null,o)).length} items</span></summary><div class="body"></div></details>`);
+ + (cat||!D.undated.length?'':`<details class="s" id="und"><summary><span class="dt">—</span><span class="tn">Gear with no recorded release date<small style="color:var(--mut)">Mostly enhanced (+1/+2/+3) and crafted variants, bundle and trophy rewards</small></span><span class="ct">${D.undated.filter(o=>match(null,o)).length} items</span></summary><div class="body"></div></details>`);
  stat.textContent=`${secs.length} trial entries · ${total.toLocaleString()} listings${q?' matching':''}`;
  if(q)list.querySelectorAll('details.s').forEach((d,j)=>{if(j<6)d.open=true});
  list.querySelectorAll('details.s[open]').forEach(fill);
