@@ -36,7 +36,7 @@ summary::-webkit-details-marker{display:none}
 .body{padding:0 16px 16px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .tabs button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px "Source Sans 3",sans-serif;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0c1024)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px}
 td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:middle}
@@ -52,12 +52,12 @@ td.n{font-weight:600;width:28%}
 td.dd{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mut);width:100px}
 .ty{color:var(--gold);font-weight:600}
 .ap{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
-.lim{font-size:12px;color:#c0392b;margin-left:4px}
+.lim{font-size:12px;color:light-dark(#b3261e,#ff8a80);margin-left:4px;font-weight:600}
 .empty{color:var(--mut);font-style:italic;padding:6px 0}
 mark{background:light-dark(#ffe58a,#6b5a12);color:inherit}
 .note{color:var(--mut);font-size:14px;max-width:80ch}
 footer{padding:0 max(5vw,16px) 50px;max-width:1240px;margin:0 auto;color:var(--mut);font-size:14px}
-@media(max-width:600px){summary{grid-template-columns:1fr;gap:2px}.ct{text-align:left}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut)}.stack td:empty{display:none}}
+@media(max-width:600px){summary{grid-template-columns:1fr;gap:2px}.ct{text-align:left}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start;width:auto!important}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut)}.stack td.n{padding-inline-start:0;padding-bottom:6px}.stack td.n::before{content:none}.bar{position:static}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){details.s[open]{animation:op .2s ease}@keyframes op{from{opacity:.6}to{opacity:1}}}
 </style></head><body>
 <header>
@@ -90,14 +90,15 @@ const ap='<span class="ap">approx</span>';
 const SP=(k,cls,px)=>k==null?'':`<span class="${cls}" aria-hidden="true" style="background-position:-${(k%32)*px}px -${Math.floor(k/32)*px}px"></span>`;
 const IC=k=>k==null?'<span class="ph" aria-hidden="true"></span>':`<span class="ic" aria-hidden="true" style="background-position:-${(k%48)*36}px -${Math.floor(k/48)*36}px"></span>`;
 const NM=(img,html)=>`<div class="nm">${img}<span>${html}</span></div>`;
+const L=(l,cls,inner)=>`<td${cls?` class="${cls}"`:''} data-l="${l}">${inner}</td>`;
 function rows(k,arr){
  if(!arr.length)return '<p class="empty">Nothing new in this window.</p>';
  let h='',th='';
- if(k==='units'){th='<tr><th>Unit</th><th>Rarity</th><th>How obtained</th><th>Released</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n)+(u.l?'<span class="lim">limited</span>':'')+(u.x?ap:''))}</td><td>${esc(u.r)}</td><td>${esc(u.a)}</td><td class="dd">${fd(u.d)}</td></tr>`).join('')}
- else if(k==='awk'){th='<tr><th>Unit</th><th>Awakened to</th><th>Date</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n))}</td><td>${esc(u.r)}</td><td class="dd">${fd(u.d)}</td></tr>`).join('')}
- else if(k==='aawk'){th='<tr><th>Unit</th><th>Abilities awakened</th><th>Date</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n))}</td><td>${u.ab.length?hl(u.ab.join(', ')):'<span class="empty">ability list not recorded</span>'}</td><td class="dd">${fd(u.d)}</td></tr>`).join('')}
- else if(k==='tmr'||k==='stmr'){th=`<tr><th>${k.toUpperCase()}</th><th>Unit</th><th>Type and effect</th><th>Available</th></tr>`;h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td>${NM(SP(e.s,'ss',32),hl(e.u))}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td><td class="dd">${fd(e.d2)}${e.x?ap:''}</td></tr>`).join('')}
- else {th='<tr><th>Item</th><th>Type and stats</th><th>Source</th><th>Available</th></tr>';h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td><td>${hl(e.h)}</td><td class="dd">${fd(e.d2)}${e.x?ap:''}</td></tr>`).join('')}
+ if(k==='units'){th='<tr><th>Unit</th><th>Rarity</th><th>How obtained</th><th>Released</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n)+(u.l?'<span class="lim">limited</span>':'')+(u.x?ap:''))}</td>${L('Rarity','',esc(u.r))}${L('Obtained','',esc(u.a))}${L('Released','dd',fd(u.d))}</tr>`).join('')}
+ else if(k==='awk'){th='<tr><th>Unit</th><th>Awakened to</th><th>Date</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n))}</td>${L('Awakened','',esc(u.r))}${L('Date','dd',fd(u.d))}</tr>`).join('')}
+ else if(k==='aawk'){th='<tr><th>Unit</th><th>Abilities awakened</th><th>Date</th></tr>';h=arr.map(u=>`<tr><td class="n">${NM(SP(u.s,'sp',64),hl(u.n))}</td>${L('Abilities','',u.ab.length?hl(u.ab.join(', ')):'<span class="empty">ability list not recorded</span>')}${L('Date','dd',fd(u.d))}</tr>`).join('')}
+ else if(k==='tmr'||k==='stmr'){th=`<tr><th>${k.toUpperCase()}</th><th>Unit</th><th>Type and effect</th><th>Available</th></tr>`;h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td>${L('Unit','',NM(SP(e.s,'ss',32),hl(e.u)))}${L('Effect','',`<span class="ty">${esc(e.t)}</span>: ${hl(e.d)}`)}${L('Available','dd',fd(e.d2)+(e.x?ap:''))}</tr>`).join('')}
+ else {th='<tr><th>Item</th><th>Type and stats</th><th>Source</th><th>Available</th></tr>';h=arr.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td>${L('Stats','',`<span class="ty">${esc(e.t)}</span>: ${hl(e.d)}`)}${L('Source','',hl(e.h))}${L('Available','dd',fd(e.d2)+(e.x?ap:''))}</tr>`).join('')}
  return `<table class="stack"><thead>${th}</thead><tbody>${h}</tbody></table>`;
 }
 const txt=o=>[o.n,o.u,o.d,o.t,o.h,o.r,o.a,(o.ab||[]).join(' ')].join(' ').toLowerCase();
@@ -122,14 +123,15 @@ function render(){
  });
  let total=0;
  list.innerHTML=secs.map(({s,i})=>{const T=title(s);const n=TABS.reduce((a,[k])=>a+filt(s,k).length,0);total+=n;
-  return `<details class="s" id="t${i}" data-i="${i}"><summary><span class="dt">${s.date==='after'?'—':fd(s.date)}</span><span class="tn">${T.bn?`<span class="bns">${T.bn}</span>`:''}${hl(T.n)}<small style="color:${T.col}">${esc(T.c)}</small></span><span class="ct">${filt(s,'units').length} units · ${filt(s,'tmr').length+filt(s,'stmr').length} TM/STM · ${filt(s,'eq').length+filt(s,'mat').length} gear</span></summary><div class="body"></div></details>`}).join('')
+  return `<details class="s" id="t${i}" data-i="${i}"><summary><span class="dt">${s.date==='after'?'—':fd(s.date)}</span><span class="tn">${T.bn?`<span class="bns">${T.bn}</span>`:''}${hl(T.n)}<small style="color:${T.col}">${esc(T.c)}</small></span><span class="ct">${filt(s,'units').length} units, ${filt(s,'tmr').length+filt(s,'stmr').length} TM/STM, ${filt(s,'eq').length+filt(s,'mat').length} gear</span></summary><div class="body"></div></details>`}).join('')
  + (cat||!D.undated.length?'':`<details class="s" id="und"><summary><span class="dt">—</span><span class="tn">Gear with no recorded release date<small style="color:var(--mut)">Mostly enhanced (+1/+2/+3) and crafted variants, bundle and trophy rewards</small></span><span class="ct">${D.undated.filter(o=>match(null,o)).length} items</span></summary><div class="body"></div></details>`);
- stat.textContent=`${secs.length} trial entries · ${total.toLocaleString()} listings${q?' matching':''}`;
+ stat.textContent=`${secs.length} trial entries, ${total.toLocaleString()} listings${q?' matching':''}`;
+ if(!secs.length&&!list.querySelector('details'))list.innerHTML=`<p class="empty">Nothing matches "${esc(q)}"${cat?` in ${esc(cat)}`:''}. Check the spelling, or clear the search${cat?' and trial type':''}.</p>`;
  if(q)list.querySelectorAll('details.s').forEach((d,j)=>{if(j<6)d.open=true});
  list.querySelectorAll('details.s[open]').forEach(fill);
 }
 function fill(det){
- if(det.id==='und'){const a=D.undated.filter(o=>match(null,o));det.querySelector('.body').innerHTML=`<table class="stack"><thead><tr><th>Item</th><th>Kind</th><th>Type and stats</th></tr></thead><tbody>${a.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td><td>${esc(e.k)}</td><td><span class="ty">${esc(e.t)}</span> · ${hl(e.d)}</td></tr>`).join('')}</tbody></table>`;return}
+ if(det.id==='und'){const a=D.undated.filter(o=>match(null,o));det.querySelector('.body').innerHTML=`<table class="stack"><thead><tr><th>Item</th><th>Kind</th><th>Type and stats</th></tr></thead><tbody>${a.map(e=>`<tr><td class="n">${NM(IC(e.i),hl(e.n))}</td>${L('Kind','',esc(e.k))}${L('Stats','',`<span class="ty">${esc(e.t)}</span>: ${hl(e.d)}`)}</tr>`).join('')}</tbody></table>`;return}
  body(det,D.sections[+det.dataset.i]);
 }
 list.addEventListener('toggle',e=>{if(e.target.open)fill(e.target)},true);
@@ -144,7 +146,7 @@ const svg=document.getElementById('rail');
 function drawRail(){if(!D)return;const W=svg.clientWidth,H=svg.clientHeight;const t0=Date.parse('2016-06-01'),t1=Date.parse('2024-10-31');const x=d=>14+(W-28)*(Date.parse(d)-t0)/(t1-t0);
  let g=`<line x1="14" x2="${W-14}" y1="${H/2}" y2="${H/2}" stroke="#3c4a9a" stroke-width="2"/>`;
  for(let y=2017;y<=2024;y++){const X=x(y+'-01-01');g+=`<line x1="${X}" x2="${X}" y1="${H/2-8}" y2="${H/2+8}" stroke="#6b78c8"/>`;if(W>520||y%2)g+=`<text x="${X}" y="${H-6}" fill="#9aa6e0" font-size="12" text-anchor="middle">${y}</text>`}
- D.sections.forEach((s,i)=>{if(s.date==='after')return;s.trials.forEach((t,j)=>{const X=x(s.date),Y=H/2-16-((i%3)*12)-j*10;g+=`<a href="#t${i}"><rect x="${X-4}" y="${Y-4}" width="8" height="8" transform="rotate(45 ${X} ${Y})" fill="${CAT[t.cat]}"><title>${esc(t.name)} — ${fd(s.date)}</title></rect></a>`})});
+ D.sections.forEach((s,i)=>{if(s.date==='after')return;s.trials.forEach((t,j)=>{const X=x(s.date),Y=H/2-16-((i%3)*12)-j*10;g+=`<a href="#t${i}" aria-label="${esc(t.name)}, ${fd(s.date)}"><circle cx="${X}" cy="${Y}" r="9" fill="transparent"/><rect x="${X-4}" y="${Y-4}" width="8" height="8" transform="rotate(45 ${X} ${Y})" fill="${CAT[t.cat]}"><title>${esc(t.name)} — ${fd(s.date)}</title></rect></a>`})});
  svg.innerHTML=g}
 const ro=new ResizeObserver(drawRail);ro.observe(svg);
 svg.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const d=document.querySelector(a.getAttribute('href'));if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}});
