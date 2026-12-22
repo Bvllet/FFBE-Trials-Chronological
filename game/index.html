@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saltlantern</title>
+<meta name="claude:search" content="Saltlantern is an original pixel art roguelike RPG played in the browser. Pick one of four lone travellers, choose a path across a branching sea chart of fights, events, shops and camps, and beat a boss in side-on turn-based battles. Hand-painted sprites in teal, ochre and coral. A single-player dungeon crawler and node-map deck-free roguelite game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Jersey+15&family=Pixelify+Sans:wght@700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header id="bar"></header>
+  <section id="stage" aria-label="Scene">
+    <canvas id="view" width="320" height="180"></canvas>
+    <div id="over"></div>
+  </section>
+  <section id="panel" aria-live="off"></section>
+  <p id="live" class="hide" role="status"></p>
+</main>
+<noscript>Saltlantern needs JavaScript to run.</noscript>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="sprites.js"></script>
+<script src="scenes.js"></script>
+<script src="audio.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
