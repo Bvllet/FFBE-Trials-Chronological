@@ -38,7 +38,7 @@ function draw() {
   drawBar(); over.innerHTML = ''; SCREENS[screen]();
   if (key) (panel.querySelector(`[data-key="${key}"]`) || panel.querySelector(`[data-do="${key}"]`))?.focus({ preventScroll: true });
 }
-const HEROX = { wren: 52, osk: 124, ilse: 200, mott: 270 };
+const HEROX = { wren: 36, osk: 98, ilse: 160, nell: 222, mott: 284 };
 const SCREENS = {
   title() {
     const h = HEROES[chosen];
@@ -238,7 +238,7 @@ function frame(t) {
   if (screen === 'title') { for (const h in HEROES) { const on = h === chosen, x = HEROX[h]; shadow(x, 161, 17); if (on) { ctx.fillStyle = '#ffce5c'; const y = 94 + (beat ? 1 : 0); for (let i = 0; i < 4; i++) ctx.fillRect(x - 3 + i, y + i, 7 - i * 2, 1); } sprite(heroArt(h, on ? 'idle' + beat : 'idle0'), x, on ? 163 : 162); } return; }
   if (!view) { // travelling scenes
     const p = run.phase.k; shadow(214, 154, 17); if (PROP_ART[p]) { shadow(110, 153, 24); sprite(propArt(p, half), 110, 155); }
-    if (p === 'over' && !run.phase.won) sprite(heroArt(run.hero, 'idle0'), 214, 156, { rot: 1.5 }); else sprite(heroArt(run.hero, p === 'reward' || p === 'over' ? 'cast' : 'idle' + beat), 214, 155); return;
+    if (p === 'over' && !run.phase.won) sprite(heroArt(run.hero, HAS_DOWN[run.hero] ? 'down' : 'idle0'), 214, 156, { rot: HAS_DOWN[run.hero] ? 0 : 1.5 }); else sprite(heroArt(run.hero, p === 'reward' || p === 'over' ? 'cast' : 'idle' + beat), 214, 155); return;
   }
   view.b.foes.forEach((f, i) => {
     const v = view.foes[i], [x, y] = spot(i), a = foeArt(f.id, half ^ (i & 1)); if (v.gone >= 1) return; if (v.gone) v.gone = Math.min(1, v.gone + .07);
@@ -247,8 +247,8 @@ function frame(t) {
     if (f.uid === target && !v.gone && !busy) { ctx.fillStyle = '#ffce5c'; const k = FOES[f.id].w / 2 + 3 + beat; for (const s of [-1, 1]) for (let j = 0; j < 4; j++) ctx.fillRect(Math.round(x + s * (k + j) - (s < 0 ? 0 : 0)), y - 4 - j, 1, 1 + j * 2); }
   });
   view.at = (view.at ?? 0) + (view.x - (view.at ?? 0)) * (calm.matches ? 1 : .45); const hx = HX + view.at;
-  shadow(hx, HY - 1, 17); const pose = view.pose === 'down' ? 'idle0' : view.pose || 'idle' + beat;
-  sprite(heroArt(run.hero, pose), hx, HY, { flash: view.flash > 0 && view.flash--, rot: view.pose === 'down' ? 1.5 : 0 });
+  shadow(hx, HY - 1, 17); const down = view.pose === 'down', pose = down ? (HAS_DOWN[run.hero] ? 'down' : 'idle0') : view.pose || 'idle' + beat;
+  sprite(heroArt(run.hero, pose), hx, HY, { flash: view.flash > 0 && view.flash--, rot: down && !HAS_DOWN[run.hero] ? 1.5 : 0 });
   if (view.ward > 0 && view.pose !== 'down') { ctx.fillStyle = '#94cfdc'; for (let a = -1.1; a < 1.1; a += .09) if ((Math.round(a * 11) + beat) % 3) ctx.fillRect(Math.round(hx - Math.cos(a) * 33), Math.round(HY - 28 + Math.sin(a) * 32), 1, 2); }
   if (view.bolt) { const b = view.bolt; let x = b.x + 10; ctx.fillStyle = b.t % 3 ? '#fff6c2' : '#94cfdc'; for (let y = 0; y < b.y; y += 3) { x += (Math.random() - .5) * 9 + (b.x - x) * .12; ctx.fillRect(Math.round(x), y, 2, 4); } if (--b.t <= 0) view.bolt = null; }
   view.sparks = view.sparks.filter(s => { s.x += s.dx; s.y += s.dy; s.dy += s.g; ctx.fillStyle = s.c; const z = s.life > 14 ? 2 : 1; ctx.fillRect(Math.round(s.x), Math.round(s.y), z, z); return --s.life > 0; });

@@ -179,6 +179,7 @@ function hitPower(run, f, s) {
   let v = s.flat ?? run[statOf(s)] * s.m;
   if (s.sp === 'wardhit') v += b.ward;
   v *= 1 + mod(run, s.el + 'Pct') / 100;
+  if (s.sp === 'surge') v *= 1 + .1 * (s.charge ?? Math.max(0, b.oil - s.c)); // charge = oil left after paying
   if (s.flat == null) v *= (1 + (b.st.focus || 0) / 100) * (b.st.weak ? .7 : 1);
   if (d.weak.includes(s.el)) v *= 1.3;
   if (f.broken) v *= 1.5 + mod(run, 'breakPct') / 100;
@@ -236,7 +237,7 @@ function act(run, a) { // a = {k:'strike'|'skill'|'item'|'guard', id, target}
       run.items.splice(i, 1); const it = ITEMS[a.id];
       s = { n: it.n, el: it.el, flat: it.dmg, h: 1, t: it.self ? 'self' : 'all', fx: it.fx, self: it.self, item: true };
     } else if (a.k === 'skill') {
-      if (!run.skills[a.id]) return null; s = skillAt(a.id, run.skills[a.id]); if (b.oil < s.c) return null; b.oil -= s.c;
+      if (!run.skills[a.id]) return null; s = skillAt(a.id, run.skills[a.id]); if (b.oil < s.c) return null; b.oil -= s.c; s.charge = b.oil;
     } else s = STRIKE(run);
     snap({ t: 'say', who: 'hero', n: s.n, pose: s.t === 'self' || s.item ? 'cast' : statOf(s) === 'mag' ? 'cast' : 'strike', el: s.el, all: s.t === 'all', uid: target?.uid });
     if (s.t !== 'self') {

@@ -22,7 +22,7 @@ canvas{image-rendering:pixelated;display:block}
 #over>*{position:absolute}
 .title{left:0;right:0;top:7%;text-align:center;color:#fff3cf;text-shadow:0 .06em 0 #0b2830,0 .1em 0 #0b283088}
 .title h1{font-size:clamp(40px,11cqw,112px)}.title p{display:inline-block;margin-top:.5em;padding:2px 12px;background:#0b2830;text-shadow:none;font-size:clamp(15px,2.2cqw,22px);font-weight:500}
-.pickhero{bottom:0;width:23%;height:58%;background:none;border:0;pointer-events:auto;padding:0;transform:translateX(-50%)}
+.pickhero{bottom:0;width:19%;height:58%;background:none;border:0;pointer-events:auto;padding:0;transform:translateX(-50%)}
 .pickhero span{position:absolute;left:0;right:0;bottom:2%;font:400 clamp(18px,2.9cqw,29px)/1 "Jersey 15",monospace;color:#fff3cf;text-shadow:0 2px 0 #0b2830}
 .pickhero[aria-pressed=true] span{color:#ffce5c}
 .foe{background:none;border:0;padding:0;pointer-events:auto;transform:translateX(-50%);top:0;bottom:0}

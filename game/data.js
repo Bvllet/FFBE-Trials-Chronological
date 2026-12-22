@@ -21,6 +21,7 @@ const SPECIALS = {
   execute:  'Double damage to foes under 40% health.',
   soaked:   'Double damage to Soaked foes.',
   steal:    'Takes 8 coins.',
+  surge:    'Hits 10% harder for each oil left over.',
   shatter:  'Chips 2 extra poise.',
 };
 const SKILLS = {
@@ -32,6 +33,14 @@ const SKILLS = {
   trimwick:  { n: 'Trim the Wick', hero: 'wren', c: 1, t: 'self', self: { focus: 60, oil: 2 } },
   glasswall: { n: 'Lantern Glass', hero: 'wren', c: 3, t: 'self', self: { ward: 16, thorns: 4 } },
   longnight: { n: 'Longest Night', hero: 'wren', el: 'flame', c: 7, m: 0.85, h: 4, t: 'one', fx: { burn: 1 } },
+  // Nell, the Machinamancer
+  sparkbolt: { n: 'Spark Command', hero: 'nell', el: 'storm', c: 2, m: 1.15, h: 1, t: 'one', sp: 'surge' },
+  drone:     { n: 'Sentry Drone',  hero: 'nell', c: 3, t: 'self', self: { thorns: 6, ward: 8 } },
+  overclock: { n: 'Overclock',     hero: 'nell', c: 1, t: 'self', self: { focus: 60, oil: 2 } },
+  sawswarm:  { n: 'Saw Swarm',     hero: 'nell', el: 'steel', c: 4, m: 0.45, h: 4, t: 'one' },
+  virus:     { n: 'Bad Signal',    hero: 'nell', el: 'storm', c: 3, m: 0.6,  h: 1, t: 'all', fx: { weak: 2, frail: 2 } },
+  repair:    { n: 'Repair Cycle',  hero: 'nell', c: 3, t: 'self', self: { regen: 6, ward: 6 } },
+  crash:     { n: 'System Crash',  hero: 'nell', el: 'storm', c: 6, m: 1.1,  h: 1, t: 'all', sp: 'surge' },
   // Osk, the Bellguard
   toll:      { n: 'Toll',          hero: 'osk', el: 'steel', c: 2, m: 1.25, h: 1, t: 'one', sp: 'shatter' },
   brace:     { n: 'Brace',         hero: 'osk', c: 2, t: 'self', self: { ward: 14 } },
@@ -71,6 +80,10 @@ const HEROES = {
     start: ['rill', 'spark'], strike: 'tide', mod: { oilRegen: 1 },
     trait: 'Regains one extra oil every turn.',
     bio: 'Reads weather in shells. Soaks foes first, then brings the lightning.' },
+  nell: { n: 'Nell Ashby', job: 'Machinamancer', hp: 76, atk: 9, mag: 15, def: 6, oil: 10, crit: 6, evade: 8,
+    start: ['sparkbolt', 'drone'], strike: 'storm', mod: { startThorns: 3 },
+    trait: 'A small drone starts every fight with her, giving 3 Thorns.',
+    bio: 'Talks to machines, and they answer. Stores up power, then spends it all at once.' },
   mott: { n: 'Mott', job: 'Courier', hp: 74, atk: 13, mag: 10, def: 5, oil: 10, crit: 20, evade: 15,
     start: ['twinhooks', 'pilfer'], strike: 'steel', mod: { goldPct: 25 },
     trait: 'Finds 25% more coins. Lands critical hits and dodges often.',

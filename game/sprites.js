@@ -114,6 +114,14 @@ const HERO_ART = {
     p.ell(hx, hy, 1.9, 1.9, R.skinA);
     if (c) for (const [x, y] of [[12, 12], [9, 26], [31, 2]]) p.ell(x, y, 1.8, 1.8, R.glass);
   },
+  nell(p, q) { // stand-in shown when custom/nell.png is absent
+    const b = q === 'idle1' ? 1 : 0, d = q === 'strike' ? -4 : 0, c = q === 'cast';
+    p.ox = d; p.limb([[35, 42], [37, 51]], 2.4, 2, R.night).ell(36, 52, 4, 1.8, R.iron).limb([[30, 42], [28, 51]], 2.4, 2, R.night).ell(27, 52, 4, 1.8, R.iron);
+    p.oy = b; p.poly([[28, 25], [38, 25], [42, 43], [25, 43]], R.leaf).limb([[29, 37], [39, 37]], 1, 1, R.wood);
+    p.ell(33, 18, 6, 6, R.skinA).poly([[27, 17], [28, 10], [38, 9], [42, 16], [40, 24], [37, 17], [31, 13]], R.rust).limb([[27, 15], [40, 14]], 1, 1, R.iron).ell(29, 15, 2.2, 2.2, R.glass); eye(p, 30, 18);
+    p.limb([[30, 29], [c ? 20 : 24, c ? 24 : 35]], 2.2, 1.8, R.leaf).ell(c ? 19 : 23, c ? 23 : 36, 2, 2, R.skinA);
+    p.ox = 0; p.ell(c ? 14 : 48, c ? 14 : 20 - b * 2, 4.5, 4, R.brass).ell(c ? 13 : 47, c ? 14 : 20 - b * 2, 1.8, 1.8, R.glass);
+  },
   mott(p, q) {
     const s = q === 'strike', c = q === 'cast', g = q === 'guard', b = q === 'idle1' ? 1 : 0, d = s ? -6 : 0;
     p.ox = d;
@@ -212,6 +220,20 @@ const PROP_ART = {
 };
 function propArt(k, f) { const id = 'prop' + k + f; if (!ART[id]) { const [w, h, fn] = PROP_ART[k], p = new Pad(w, h + 2); fn(p, f); ART[id] = p.done(); } return ART[id]; }
 const ART = {};
+// Optional art of your own: custom/<heroId>.png, a row of six equal frames in this order,
+// facing left with feet 2px above the bottom edge. A missing file keeps the painted art.
+const CUSTOM_POSES = ['idle0', 'idle1', 'strike', 'cast', 'guard', 'down'];
+const HAS_DOWN = {};
+function loadCustomHero(id) {
+  const im = new Image();
+  im.onload = () => {
+    const w = im.width / CUSTOM_POSES.length;
+    CUSTOM_POSES.forEach((pose, i) => { const c = document.createElement('canvas'); c.width = w; c.height = im.height; c.getContext('2d').drawImage(im, -i * w, 0); ART[id + pose] = c; });
+    HAS_DOWN[id] = true;
+  };
+  im.src = 'custom/' + id + '.png';
+}
+Object.keys(HEROES).forEach(loadCustomHero);
 function heroArt(id, pose) { const k = id + pose; if (!ART[k]) { const p = new Pad(64, 56); HERO_ART[id](p, pose); ART[k] = p.done(); } return ART[k]; }
 function foeArt(id, f) { const k = id + '/' + f; if (!ART[k]) { const [w, h, fn] = FOE_ART[id], p = new Pad(w, h + 2); fn(p, f); ART[k] = p.done(); } return ART[k]; }
 

@@ -13,4 +13,6 @@ https://bvllet.github.io/FFBE-Trials-Chronological/
 | `ui.js`, `style.css` | Screens, input and animation |
 | `test.mjs` | `node game/test.mjs` plays full runs with a bot and prints win rates |
 
+To use your own hero art, put `custom/<heroId>.png` inside `game/`: six equal frames in a row (idle, idle 2, strike, cast, guard, down), facing left. That folder is ignored by git, so the art stays on your machine.
+
 To add a foe: add an entry to `FOES`, put it in a `PACKS` list, and give it a painter in `FOE_ART`.
